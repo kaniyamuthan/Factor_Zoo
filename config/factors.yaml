@@ -1,0 +1,150 @@
+# ============================================================
+# Factor Zoo — Factor Definitions Registry
+# Maps factor names to construction parameters and references
+# ============================================================
+
+factors:
+
+  market:
+    name: "Market Factor (MKT)"
+    alias: "MKT"
+    description: "Excess return of the value-weighted market portfolio over the risk-free rate."
+    category: "market"
+    reference: "Sharpe (1964), Lintner (1965)"
+    construction:
+      method: "market_portfolio"
+      weighting: "value_weighted"
+
+  size:
+    name: "Size Factor (SMB)"
+    alias: "SMB"
+    description: "Return spread between small-cap and large-cap stocks."
+    category: "style"
+    reference: "Fama & French (1993)"
+    construction:
+      method: "long_short_quintile"
+      signal: "market_cap"
+      long_quantile: 1              # Quintile 1 = smallest
+      short_quantile: 5            # Quintile 5 = largest
+      rebalance: "monthly"
+      breakpoints: "nyse_median"
+
+  value:
+    name: "Value Factor (HML)"
+    alias: "HML"
+    description: "Return spread between high and low book-to-market stocks."
+    category: "style"
+    reference: "Fama & French (1993)"
+    construction:
+      method: "long_short_quantile"
+      signal: "book_to_market"
+      long_quantile: 5             # High B/M = value
+      short_quantile: 1            # Low B/M = growth
+      rebalance: "annual"          # June rebalance (FF convention)
+      breakpoints: "nyse_30_70"
+      lag_months: 6                # 6-month lag for accounting data
+
+  momentum:
+    name: "Momentum Factor (MOM)"
+    alias: "MOM"
+    description: "Return spread based on prior 12-1 month returns."
+    category: "momentum"
+    reference: "Jegadeesh & Titman (1993), Carhart (1997)"
+    construction:
+      method: "long_short_quintile"
+      signal: "cumulative_return"
+      formation_period: 252        # 12 months in trading days
+      skip_period: 21              # Skip most recent month
+      long_quantile: 5             # Winners
+      short_quantile: 1            # Losers
+      rebalance: "monthly"
+
+  reversal:
+    name: "Short-Term Reversal (STR)"
+    alias: "STR"
+    description: "Return spread based on prior 1-month returns (contrarian)."
+    category: "momentum"
+    reference: "Jegadeesh (1990), Lehmann (1990)"
+    construction:
+      method: "long_short_quintile"
+      signal: "return_1m"
+      formation_period: 21
+      skip_period: 0
+      long_quantile: 1             # Prior losers (reversal: buy losers)
+      short_quantile: 5            # Prior winners
+      rebalance: "monthly"
+
+  low_volatility:
+    name: "Low Volatility (LVOL)"
+    alias: "LVOL"
+    description: "Return spread between low and high realized volatility stocks."
+    category: "defensive"
+    reference: "Baker, Bradley & Wurgler (2011), Ang et al. (2006)"
+    construction:
+      method: "long_short_quintile"
+      signal: "realized_volatility"
+      estimation_window: 252
+      long_quantile: 1             # Low vol (buy)
+      short_quantile: 5            # High vol (sell)
+      rebalance: "monthly"
+
+  quality:
+    name: "Quality Factor (QMJ)"
+    alias: "QMJ"
+    description: "Return spread between high and low quality stocks (profitability, growth, safety)."
+    category: "quality"
+    reference: "Asness, Frazzini & Pedersen (2019)"
+    construction:
+      method: "long_short_quintile"
+      signal: "composite_quality"
+      components:
+        - "return_on_equity"
+        - "return_on_assets"
+        - "gross_profit_margin"
+        - "accruals_ratio"
+      long_quantile: 5             # High quality
+      short_quantile: 1            # Low quality (junk)
+      rebalance: "quarterly"
+
+  profitability:
+    name: "Profitability (RMW)"
+    alias: "RMW"
+    description: "Return spread between robust and weak operating profitability firms."
+    category: "quality"
+    reference: "Novy-Marx (2013), Fama & French (2015)"
+    construction:
+      method: "long_short_quintile"
+      signal: "gross_profitability"
+      formula: "(revenue - cogs) / total_assets"
+      long_quantile: 5             # Robust profitability
+      short_quantile: 1            # Weak profitability
+      rebalance: "annual"
+
+  investment:
+    name: "Investment Factor (CMA)"
+    alias: "CMA"
+    description: "Return spread between conservative and aggressive investment firms."
+    category: "fundamental"
+    reference: "Fama & French (2015), Titman, Wei & Xie (2004)"
+    construction:
+      method: "long_short_quintile"
+      signal: "asset_growth"
+      formula: "(total_assets_t - total_assets_t1) / total_assets_t1"
+      long_quantile: 1             # Conservative investment (low asset growth)
+      short_quantile: 5            # Aggressive investment
+      rebalance: "annual"
+
+# ---- Factor Category Groupings ----
+categories:
+  market: ["market"]
+  style: ["size", "value"]
+  momentum: ["momentum", "reversal"]
+  defensive: ["low_volatility"]
+  quality: ["quality", "profitability"]
+  fundamental: ["investment"]
+
+# ---- Benchmark Factors for Regression ----
+benchmarks:
+  ff3: ["market", "size", "value"]
+  ff5: ["market", "size", "value", "profitability", "investment"]
+  carhart4: ["market", "size", "value", "momentum"]

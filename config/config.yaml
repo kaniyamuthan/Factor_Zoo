@@ -1,0 +1,153 @@
+# ============================================================
+# Factor Zoo Replication and Alpha Validation Framework
+# Main Configuration File
+# ============================================================
+
+# --- Universe Definition ---
+universe:
+  start_date: "2000-01-01"
+  end_date: "2023-12-31"
+  min_market_cap: 100_000_000        # $100M minimum market cap
+  min_price: 1.0                     # Minimum share price ($1)
+  min_avg_daily_volume: 500_000      # Minimum avg daily volume (shares)
+  min_history_days: 252              # Minimum trading days required
+  exchanges: ["NYSE", "NASDAQ", "AMEX"]
+  sectors_excluded: []               # e.g. ["Financials"] for some factors
+
+# --- Data Settings ---
+data:
+  source: "yfinance"                 # yfinance | csv | database
+  cache_dir: ".cache/data"
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  benchmark_ticker: "SPY"
+  risk_free_rate_ticker: "^IRX"      # 13-week T-bill
+  frequency: "daily"
+  adjust_prices: true                # Adjust for splits and dividends
+  handle_delistings: true
+
+# --- Factor Construction ---
+factors:
+  lookback_windows:
+    momentum: 252                    # Trading days for momentum
+    momentum_skip: 21                # Skip last month (avoid short-term reversal)
+    reversal: 21                     # Short-term reversal window
+    volatility: 252                  # Volatility estimation window
+    quality: 252                     # Quality metric averaging window
+
+  quantile_bins: 5                   # Number of quantile portfolios (quintiles)
+  rebalance_frequency: "monthly"     # daily | weekly | monthly | quarterly
+  long_short: true                   # Build long-short portfolios
+  dollar_neutral: true               # Enforce dollar neutrality
+
+  # Factor-specific parameters
+  momentum:
+    formation_period: 252            # 12 months
+    skip_period: 21                  # 1 month skip
+    weight_scheme: "equal"           # equal | value | inverse_vol
+
+  size:
+    market_cap_breakpoints: [0.5]    # Small = below median NYSE
+
+  value:
+    metric: "book_to_market"         # book_to_market | earnings_yield | cf_yield
+    breakpoints: [0.3, 0.7]         # 30/40/30 split (HML standard)
+
+  low_volatility:
+    estimation_window: 252
+    min_obs: 126
+
+  quality:
+    metrics: ["roe", "roa", "gross_profit_margin", "accruals"]
+    weights: [0.25, 0.25, 0.25, 0.25]
+
+  profitability:
+    metric: "gross_profitability"    # Novy-Marx (2013)
+
+  investment:
+    metric: "asset_growth"           # YoY total asset growth
+
+# --- Portfolio Construction ---
+portfolio:
+  weight_schemes:
+    - "equal_weight"
+    - "inverse_volatility"
+    - "risk_parity"
+    - "mean_variance"
+
+  constraints:
+    max_weight: 0.05                 # Max 5% per stock
+    min_weight: 0.0
+    turnover_limit: 0.20             # Max 20% monthly turnover
+    sector_neutral: false
+    dollar_neutral: true
+    long_only: false
+
+  # Transaction costs
+  transaction_costs:
+    commission_bps: 5                # 5 bps commission
+    market_impact_bps: 10           # 10 bps market impact
+    slippage_bps: 3                  # 3 bps slippage
+    total_round_trip_bps: 36         # Total round-trip cost
+
+  # Risk parity
+  risk_parity:
+    target_vol: 0.10                 # 10% annual volatility target
+    cov_estimation_window: 252
+    regularization: 0.01
+
+  # Mean-variance
+  mean_variance:
+    risk_aversion: 3.0
+    cov_estimation_window: 252
+    expected_return_window: 60
+
+# --- Validation & Statistics ---
+validation:
+  significance_level: 0.05          # 5% significance
+  bootstrap_samples: 10000
+  newey_west_lags: 6                 # Newey-West HAC lags
+  ic_decay_periods: 12              # Months for IC decay analysis
+  rolling_window: 252               # Rolling stats window (1 year)
+
+  # Deflated Sharpe Ratio
+  dsr:
+    n_trials: 100                    # Number of strategy trials tested
+    skewness_factor: 0.0
+    kurtosis_factor: 3.0
+
+# --- Risk Models ---
+risk:
+  model: "fama_french_5"            # capm | ff3 | ff5 | custom
+  estimation_window: 252
+  risk_free_rate: 0.02              # Annual risk-free rate (fallback)
+
+  # Covariance estimation
+  covariance:
+    method: "ledoit_wolf"           # sample | ledoit_wolf | factor_model
+    shrinkage: true
+    window: 252
+
+# --- Visualization ---
+visualization:
+  style: "dark_background"          # matplotlib style
+  color_palette: "husl"
+  figure_size: [12, 6]
+  dpi: 150
+  save_format: "png"               # png | pdf | svg
+  output_dir: "reports/figures"
+
+# --- Reporting ---
+reporting:
+  output_dir: "reports"
+  tearsheet_dir: "reports/tearsheets"
+  generate_latex: false
+  generate_html: true
+  include_code: true
+
+# --- Logging ---
+logging:
+  level: "INFO"                     # DEBUG | INFO | WARNING | ERROR
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+  log_file: "logs/factor_zoo.log"
+  console: true

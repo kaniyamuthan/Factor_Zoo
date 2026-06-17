@@ -1,0 +1,172 @@
+# ============================================================
+# .gitignore — Factor Zoo Replication Framework
+# ============================================================
+
+# ------------------------------------------------------------------
+# Python
+# ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.env/
+.ENV/
+
+# ------------------------------------------------------------------
+# Testing & Coverage
+# ------------------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+*.py,cover
+nosetests.xml
+
+# ------------------------------------------------------------------
+# Type checking
+# ------------------------------------------------------------------
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# ------------------------------------------------------------------
+# Notebooks
+# ------------------------------------------------------------------
+# Keep .ipynb files but ignore their checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# ------------------------------------------------------------------
+# Reports & Generated Outputs
+# ------------------------------------------------------------------
+# Keep the LaTeX template but ignore compiled output and generated data
+reports/*.png
+reports/*.pdf
+reports/*.csv
+reports/*.json
+reports/*.html
+reports/*.aux
+reports/*.log
+reports/*.toc
+reports/*.out
+reports/*.bbl
+reports/*.blg
+reports/*.fls
+reports/*.fdb_latexmk
+reports/*.synctex.gz
+
+# Keep the template itself
+!reports/research_report_template.tex
+
+# ------------------------------------------------------------------
+# Data files (never commit raw or processed data)
+# ------------------------------------------------------------------
+data/
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.pickle
+*.pkl
+*.joblib
+
+# CSV data files (but NOT config/requirements CSVs)
+data/*.csv
+
+# ------------------------------------------------------------------
+# Credentials & Secrets
+# ------------------------------------------------------------------
+.env
+.env.*
+*.env
+secrets.yaml
+secrets.json
+credentials.json
+api_keys.txt
+*.pem
+*.key
+
+# ------------------------------------------------------------------
+# IDE & Editor
+# ------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Spyder
+.spyderproject.db
+.spyproject
+
+# PyCharm
+.idea/
+
+# Vim
+*.vim
+
+# ------------------------------------------------------------------
+# OS
+# ------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ------------------------------------------------------------------
+# Profiling
+# ------------------------------------------------------------------
+*.prof
+*.lprof
+
+# ------------------------------------------------------------------
+# Documentation
+# ------------------------------------------------------------------
+docs/_build/
+docs/_autosummary/
+
+# ------------------------------------------------------------------
+# Logs
+# ------------------------------------------------------------------
+*.log
+logs/
+factor_zoo.log
+pipeline_*.log
+
+# ------------------------------------------------------------------
+# Temporary files
+# ------------------------------------------------------------------
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+.cache/
